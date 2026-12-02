@@ -6,6 +6,22 @@ from contextlib import closing
 from pathlib import Path
 
 
+def connect(path):
+    db = sqlite3.connect(path.expanduser())
+    try:
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                done INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0, 1))
+            )
+        """)
+    except sqlite3.Error:
+        db.close()
+        raise
+    return db
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -23,14 +39,7 @@ def main(argv=None):
         parser.error("task title must not be blank")
 
     try:
-        with closing(sqlite3.connect(args.db.expanduser())) as db, db:
-            db.execute("""
-                CREATE TABLE IF NOT EXISTS tasks (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    title TEXT NOT NULL,
-                    done INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0, 1))
-                )
-            """)
+        with closing(connect(args.db)) as db, db:
             if args.command == "add":
                 cursor = db.execute(
                     "INSERT INTO tasks (title) VALUES (?)", (args.title.strip(),)

@@ -1,8 +1,16 @@
 # Task Manager
 
-A command-line tool for adding, listing, completing, and deleting personal tasks. It uses Python 3.11 or later and has no third-party dependencies.
+A browser and command-line app for adding, listing, completing, and deleting personal tasks. It uses Python 3.11 or later and has no third-party dependencies.
 
-## Usage
+## Run the web app
+
+```sh
+python3 web_app.py
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Add, complete, reopen, and delete tasks. Press Ctrl+C to stop the server. Use `--port` to pick a different port or `--db PATH` to select a different database.
+
+## Command-line usage
 
 Run these commands from the repository directory. The example assumes a fresh database.
 
